@@ -1,6 +1,8 @@
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
+using TMPro;
+using UnityEngine.SceneManagement;
 
 public class SceneController : MonoBehaviour
 {
@@ -8,6 +10,9 @@ public class SceneController : MonoBehaviour
     public const int gridCols = 4;
     public const float offsetX = 2f;
     public const float offsetY = 2.5f;
+
+    [SerializeField]
+    TMP_Text scoreLabel;
 
     [SerializeField]
     MemoryCard originalCard;
@@ -98,7 +103,7 @@ public class SceneController : MonoBehaviour
         if(firstRevealed.Id == secondRevealed.Id)
         {
             score++;
-            Debug.Log($"Score: {score}");
+            scoreLabel.text = $"Score: {score}";
         }
         else
         {
@@ -110,4 +115,8 @@ public class SceneController : MonoBehaviour
         secondRevealed = null;
     }
 
+    public void Restart()
+    {
+        SceneManager.LoadScene("Scene");
+    }
 }
