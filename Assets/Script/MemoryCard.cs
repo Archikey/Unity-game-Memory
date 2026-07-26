@@ -4,6 +4,16 @@ public class MemoryCard : MonoBehaviour
 {
     [SerializeField]
     GameObject cardBack;
+    [SerializeField]
+    SceneController controller;
+
+
+    private int _id;
+    public int Id
+    {
+        get { return _id; }
+    }
+
 
     private void OnMouseDown()
     {
@@ -11,5 +21,11 @@ public class MemoryCard : MonoBehaviour
         {
             cardBack.SetActive(false);
         }
+    }
+
+    public void SetCard(int id, Sprite image)
+    {
+        _id = id;
+        GetComponent<SpriteRenderer>().sprite = image;
     }
 }
