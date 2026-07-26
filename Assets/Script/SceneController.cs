@@ -1,3 +1,5 @@
+using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class SceneController : MonoBehaviour
@@ -13,9 +15,21 @@ public class SceneController : MonoBehaviour
     [SerializeField]
     Sprite[] images;
 
+    private MemoryCard firstRevealed;
+    private MemoryCard secondRevealed;
+
+    public bool canReveal
+    {
+        get { return secondRevealed == null; }
+    }
+
+    private int score = 0;
+
     private void Start()
     {
         Vector3 startPos = originalCard.transform.position;
+        int[] numbers = { 0, 0, 1, 1, 2, 2, 3, 3 };
+        numbers = ShuffleArray(numbers);
 
         for (int i = 0; i < gridCols; i++)
         {
@@ -31,7 +45,9 @@ public class SceneController : MonoBehaviour
                     card = Instantiate(originalCard) as MemoryCard;
                 }
 
-                int id = Random.Range(0, images.Length);
+                int index = j * gridCols + i;
+                
+                int id = numbers[index];
                 card.SetCard(id, images[id]);
 
                 float posX = (offsetX*i)+startPos.x;
@@ -41,4 +57,57 @@ public class SceneController : MonoBehaviour
             }
         }
     }
+
+
+    //Тасование Кнута
+    private int[] ShuffleArray(int[] numbers)
+    {
+        int[] newArray = numbers.Clone() as int[];
+
+
+        for (int i = 0; i<newArray.Length; i++)
+        {
+            int tmp = newArray[i];
+            int r = Random.Range(i, newArray.Length);
+
+            newArray[i] = newArray[r];
+            newArray[r] = tmp;
+        }
+
+        return newArray;
+    }
+
+  
+    public void CardRevealed(MemoryCard card)
+    {
+        if (firstRevealed == null)
+        {
+            firstRevealed = card;
+        }
+        else
+        {
+            secondRevealed = card;
+            Debug.Log("Match? " + (firstRevealed.Id == secondRevealed.Id));
+            StartCoroutine(CheckMatch());
+        }
+    }
+
+
+    private IEnumerator CheckMatch()
+    {
+        if(firstRevealed.Id == secondRevealed.Id)
+        {
+            score++;
+            Debug.Log($"Score: {score}");
+        }
+        else
+        {
+            yield return new WaitForSeconds(.5f);
+            firstRevealed.Unreveal();
+            secondRevealed.Unreveal();
+        }
+        firstRevealed = null;
+        secondRevealed = null;
+    }
+
 }

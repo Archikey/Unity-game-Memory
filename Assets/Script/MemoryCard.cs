@@ -17,9 +17,10 @@ public class MemoryCard : MonoBehaviour
 
     private void OnMouseDown()
     {
-        if (cardBack.activeSelf)
+        if (cardBack.activeSelf && controller.canReveal)
         {
             cardBack.SetActive(false);
+            controller.CardRevealed(this);
         }
     }
 
@@ -27,5 +28,10 @@ public class MemoryCard : MonoBehaviour
     {
         _id = id;
         GetComponent<SpriteRenderer>().sprite = image;
+    }
+
+    public void Unreveal()
+    {
+        cardBack.SetActive(true);
     }
 }
